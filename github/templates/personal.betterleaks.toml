@@ -1,7 +1,7 @@
-# Copy to ~/.config/gitleaks/personal.toml, fill in, and NEVER commit the copy.
+# Copy to ~/.config/betterleaks/personal.toml, fill in, and NEVER commit the copy.
 # Mirror it to CI with:
-#   gh secret set PII_GITLEAKS_CONFIG < ~/.config/gitleaks/personal.toml
-# Secret rules come from gitleaks' defaults in a separate pass; list only
+#   gh secret set PII_BETTERLEAKS_CONFIG < ~/.config/betterleaks/personal.toml
+# Secret rules come from betterleaks' defaults in a separate pass; list only
 # personal information here. Rule ids appear in public logs, so keep them generic.
 
 [[rules]]

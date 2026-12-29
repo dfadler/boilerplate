@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Scans staged changes for secrets (gitleaks defaults) and personal info
-# (a private gitleaks config kept outside the repo).
+# Scans staged changes for secrets (betterleaks defaults) and personal info
+# (a private betterleaks config kept outside the repo).
 set -euo pipefail
 
 readonly EXIT_CONFIG=3
@@ -16,16 +16,20 @@ case "${1:-}" in
     ;;
 esac
 
-config="${PII_GITLEAKS_CONFIG:-$HOME/.config/gitleaks/personal.toml}"
+config="${PII_BETTERLEAKS_CONFIG:-$HOME/.config/betterleaks/personal.toml}"
 
-if ! command -v gitleaks >/dev/null; then
-  echo "pre-commit: gitleaks is not installed" >&2
+if ! command -v betterleaks >/dev/null; then
+  echo "pre-commit: betterleaks is not installed" >&2
   exit "$EXIT_DEPENDENCY"
 fi
 if [[ ! -f "$config" ]]; then
-  echo "pre-commit: no personal config at $config (see github/templates/personal.gitleaks.toml)" >&2
+  echo "pre-commit: no personal config at $config (see github/templates/personal.betterleaks.toml)" >&2
   exit "$EXIT_CONFIG"
 fi
 
-gitleaks git --pre-commit --redact --staged --verbose
-gitleaks git --pre-commit --redact --staged --verbose --config "$config"
+scan() {
+  git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+    betterleaks stdin --git-diff --redact --no-banner "$@"
+}
+scan
+scan --config "$config"

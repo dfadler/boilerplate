@@ -26,7 +26,7 @@ GitHub requires to live in `.github/workflows/`).
   a starting point a project is expected to diverge from.
 
   Currently ships:
-  - `templates/personal.gitleaks.toml` — starting point for the private
+  - `templates/personal.betterleaks.toml` — starting point for the private
     personal-information rules used by `secret-scan`. Fill in your copy outside
     the repo.
 

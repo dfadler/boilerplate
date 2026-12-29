@@ -123,21 +123,21 @@ name: Reusable CI
 #         supply-chain-audit: true
 #         safe-chain-age-exclusions: "my-package,my-other-package" # optional
 #
-# The `secret-scan` job is opt-in (default off) — runs gitleaks over the PR's
+# The `secret-scan` job is opt-in (default off) — runs betterleaks over the PR's
 # commits for secrets, plus a private config for personal information (see
-# github/templates/personal.gitleaks.toml):
+# github/templates/personal.betterleaks.toml):
 #   jobs:
 #     ci:
 #       uses: dfadler/boilerplate/.github/workflows/reusable-ci.yml@main
 #       with:
 #         secret-scan: true
 #       secrets:
-#         pii-gitleaks-config: ${{ secrets.PII_GITLEAKS_CONFIG }}
+#         pii-betterleaks-config: ${{ secrets.PII_BETTERLEAKS_CONFIG }}
 on:
   workflow_call:
     secrets:
-      pii-gitleaks-config:
-        description: "Private gitleaks config listing personal information (secret-scan only)"
+      pii-betterleaks-config:
+        description: "Private betterleaks config listing personal information (secret-scan only)"
         required: false
     inputs:
       node-version:
@@ -181,7 +181,7 @@ on:
         type: boolean
         default: false
       secret-scan:
-        description: "Scan commits for secrets and personal information with gitleaks"
+        description: "Scan commits for secrets and personal information with betterleaks"
         type: boolean
         default: false
       safe-chain-age-exclusions:
@@ -295,7 +295,7 @@ jobs:
     permissions:
       contents: read
     secrets:
-      pii-gitleaks-config: ${{ secrets.pii-gitleaks-config }}
+      pii-betterleaks-config: ${{ secrets.pii-betterleaks-config }}
 
   # Sentinel for a consuming repo's branch protection: require only
   # "ci / all-checks" instead of every individual job name. Without this,
