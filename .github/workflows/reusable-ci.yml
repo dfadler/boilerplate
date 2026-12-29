@@ -79,23 +79,20 @@ name: Reusable CI
 #         test-coverage: true
 #         patch-coverage-threshold: 90 # optional, defaults to 90
 #
-# The `codeql` job is opt-in (default off) — runs GitHub CodeQL static
-# analysis (javascript-typescript) and uploads results to the consuming
-# repo's code scanning tab (ported from dfadler/issue-bot's codeql.yml).
-# Uploading SARIF needs `security-events: write`, which a called reusable
-# workflow can't grant itself — the CALLER's job must request it explicitly:
+# CodeQL is deliberately NOT a job here. It needs `security-events: write`,
+# and GitHub checks a nested job's permissions before evaluating its `if:`, so
+# even a disabled job made every caller without that grant fail at startup.
+# Call it as its own job instead:
 #   jobs:
-#     ci:
+#     codeql:
 #       permissions:
 #         contents: read
 #         actions: read
 #         security-events: write
-#       uses: dfadler/boilerplate/.github/workflows/reusable-ci.yml@main
-#       with:
-#         codeql: true
+#       uses: dfadler/boilerplate/.github/workflows/ci-codeql.yml@main
+# `all-checks` does not cover it: require it separately in branch protection.
 # A `workflow_call` workflow has no `schedule:` trigger of its own — for a
-# periodic scan beyond push/PR, add a `schedule:` trigger to the caller's own
-# workflow file (it'll invoke this same job on that cadence too).
+# periodic scan beyond push/PR, add one to the caller's workflow file.
 #
 # The `semgrep` job is opt-in (default off) — runs Semgrep's free community
 # ruleset (`semgrep scan --config auto --error`) against the consuming
@@ -168,10 +165,6 @@ on:
         description: "Minimum % coverage required on changed lines (test-coverage only)"
         type: number
         default: 90
-      codeql:
-        description: "Run CodeQL (javascript-typescript) and upload to code scanning (caller must grant security-events: write)"
-        type: boolean
-        default: false
       semgrep:
         description: "Run Semgrep SAST scan (`semgrep scan --config auto --error`)"
         type: boolean
@@ -191,8 +184,10 @@ on:
 
 # One live run per target: a new push to the same PR (or to main) supersedes
 # the in-flight run for the old commit instead of both running to completion.
+# The prefix matters: in a called workflow `github.workflow` is the CALLER's name,
+# so without it this group equals the caller's and GitHub cancels the run as a deadlock.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: reusable-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -266,14 +261,6 @@ jobs:
       node-version: ${{ inputs.node-version }}
       patch-coverage-threshold: ${{ inputs.patch-coverage-threshold }}
 
-  codeql:
-    if: ${{ inputs.codeql }}
-    uses: ./.github/workflows/ci-codeql.yml
-    permissions:
-      contents: read
-      actions: read
-      security-events: write
-
   semgrep:
     if: ${{ inputs.semgrep }}
     uses: ./.github/workflows/ci-semgrep.yml
@@ -319,7 +306,6 @@ jobs:
         security-audit,
         format,
         test-coverage,
-        codeql,
         semgrep,
         supply-chain-audit,
         secret-scan,
