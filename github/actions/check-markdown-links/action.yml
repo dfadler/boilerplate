@@ -1,0 +1,33 @@
+name: Check Markdown links
+description: >
+  Fails if a relative link or #heading anchor in any Markdown file does not
+  resolve. External URLs are not requested.
+
+# Run after actions/checkout, which must check out to the workspace root (no
+# `path:`), or root-absolute links (/docs/x.md) resolve against the wrong dir:
+#   uses: dfadler/boilerplate/github/actions/check-markdown-links@<commit-sha>
+# --offline keeps a flaky third-party site from failing a PR.
+
+inputs:
+  args:
+    description: Extra lychee arguments, e.g. "--exclude-path CHANGELOG.md".
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+      with:
+        lycheeVersion: v0.24.2
+        args: >-
+          --offline
+          --include-fragments
+          --hidden
+          --no-progress
+          --root-dir "${{ github.workspace }}"
+          --exclude-path node_modules
+          ${{ inputs.args }}
+          './**/*.md'
+        fail: true
+        # A repo whose Markdown has no links has no broken ones.
+        failIfEmpty: false

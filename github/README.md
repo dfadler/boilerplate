@@ -20,6 +20,8 @@ GitHub requires to live in `.github/workflows/`).
   - `actions/install-shellcheck` — used by `reusable-ci.yml`'s `actionlint` job.
   - `actions/setup-pnpm-node` — pnpm + Node.js + frozen-lockfile install, used by
     `reusable-ci.yml`'s `build`, `deadcode`, `security-audit`, and `format` jobs.
+  - `actions/check-markdown-links` — fails on broken relative links and `#heading`
+    anchors in Markdown (offline, lychee). Used by this repo's `ci.yml`.
 
 - **`templates/`** — files a new repo copies in rather than references live (a starting
   PR template, `dependabot.yml`, etc.). Copy, don't symlink or submodule — a template is
