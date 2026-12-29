@@ -122,8 +122,23 @@ name: Reusable CI
 #       with:
 #         supply-chain-audit: true
 #         safe-chain-age-exclusions: "my-package,my-other-package" # optional
+#
+# The `secret-scan` job is opt-in (default off) — runs betterleaks over the PR's
+# commits for secrets, plus a private config for personal information (see
+# github/templates/personal.betterleaks.toml):
+#   jobs:
+#     ci:
+#       uses: dfadler/boilerplate/.github/workflows/reusable-ci.yml@main
+#       with:
+#         secret-scan: true
+#       secrets:
+#         pii-betterleaks-config: ${{ secrets.PII_BETTERLEAKS_CONFIG }}
 on:
   workflow_call:
+    secrets:
+      pii-betterleaks-config:
+        description: "Private betterleaks config listing personal information (secret-scan only)"
+        required: false
     inputs:
       node-version:
         description: "Node.js version to use"
@@ -163,6 +178,10 @@ on:
         default: false
       supply-chain-audit:
         description: "Run a cold `pnpm install` through Aikido Safe Chain's malware scanner"
+        type: boolean
+        default: false
+      secret-scan:
+        description: "Scan commits for secrets and personal information with betterleaks"
         type: boolean
         default: false
       safe-chain-age-exclusions:
@@ -270,6 +289,14 @@ jobs:
       node-version: ${{ inputs.node-version }}
       safe-chain-age-exclusions: ${{ inputs.safe-chain-age-exclusions }}
 
+  secret-scan:
+    if: ${{ inputs.secret-scan }}
+    uses: ./.github/workflows/ci-secrets.yml
+    permissions:
+      contents: read
+    secrets:
+      pii-betterleaks-config: ${{ secrets.pii-betterleaks-config }}
+
   # Sentinel for a consuming repo's branch protection: require only
   # "ci / all-checks" instead of every individual job name. Without this,
   # enabling an opt-in job (or adding a new ci-*.yml check) would require a
@@ -295,6 +322,7 @@ jobs:
         codeql,
         semgrep,
         supply-chain-audit,
+        secret-scan,
       ]
     steps:
       - name: All checks passed
