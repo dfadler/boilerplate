@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Scans staged changes for secrets (betterleaks defaults) and personal info
+# (a private betterleaks config kept outside the repo).
+set -euo pipefail
+
+readonly EXIT_CONFIG=3
+readonly EXIT_DEPENDENCY=4
+
+usage() {
+  echo "Usage: pre-commit [-h]  (enable: git config core.hooksPath .githooks)"
+}
+case "${1:-}" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+esac
+
+config="${PII_BETTERLEAKS_CONFIG:-$HOME/.config/betterleaks/personal.toml}"
+
+if ! command -v betterleaks >/dev/null; then
+  echo "pre-commit: betterleaks is not installed" >&2
+  exit "$EXIT_DEPENDENCY"
+fi
+if [[ ! -f "$config" ]]; then
+  echo "pre-commit: no personal config at $config (see github/templates/personal.betterleaks.toml)" >&2
+  exit "$EXIT_CONFIG"
+fi
+
+scan() {
+  git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+    betterleaks stdin --git-diff --redact --no-banner "$@"
+}
+scan
+scan --config "$config"
