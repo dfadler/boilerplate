@@ -22,3 +22,6 @@ jobs:
       format: true
       actionlint: true
       security-audit: true
+      secret-scan: true
+    secrets:
+      pii-gitleaks-config: ${{ secrets.PII_GITLEAKS_CONFIG }}

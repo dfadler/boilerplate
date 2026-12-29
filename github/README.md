@@ -26,8 +26,9 @@ GitHub requires to live in `.github/workflows/`).
   a starting point a project is expected to diverge from.
 
   Currently ships:
-  - `templates/dependabot.yml` — weekly, grouped, 7-day cooldown; copy to `.github/dependabot.yml`.
-  - `templates/PULL_REQUEST_TEMPLATE.md` — copy to `.github/PULL_REQUEST_TEMPLATE.md`.
+  - `templates/personal.gitleaks.toml` — starting point for the private
+    personal-information rules used by `secret-scan`. Fill in your copy outside
+    the repo.
 
 Reusable **workflows** (`reusable-ci.yml` and any future ones) are the one exception:
 GitHub requires them to live directly in `.github/workflows/`, with no subdirectories

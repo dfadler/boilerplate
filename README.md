@@ -119,6 +119,21 @@ jobs:
       security-audit: true
 ```
 
+## Keeping secrets and personal information out
+
+The opt-in `secret-scan` job and the `.githooks/pre-commit` hook both run
+[gitleaks](https://github.com/gitleaks/gitleaks): once with its default secret
+rules, once with a private config listing your personal information.
+
+1. Install gitleaks (`brew install gitleaks`).
+2. Copy [the template](github/templates/personal.gitleaks.toml) to
+   `~/.config/gitleaks/personal.toml` and fill it in.
+3. `gh secret set PII_GITLEAKS_CONFIG < ~/.config/gitleaks/personal.toml`
+4. `git config core.hooksPath .githooks`
+
+The CI job fails if the secret is missing (Dependabot runs only warn). It checks
+file changes, not commit messages, commit author details or PR text.
+
 ## Finding dead code in a project built from this template
 
 A fresh template copy already has [`knip`](https://knip.dev) as a dev dependency,

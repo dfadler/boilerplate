@@ -1,0 +1,15 @@
+# Copy to ~/.config/gitleaks/personal.toml, fill in, and NEVER commit the copy.
+# Mirror it to CI with:
+#   gh secret set PII_GITLEAKS_CONFIG < ~/.config/gitleaks/personal.toml
+# Secret rules come from gitleaks' defaults in a separate pass; list only
+# personal information here. Rule ids appear in public logs, so keep them generic.
+
+[[rules]]
+id = "personal-email"
+description = "Personal email address"
+regex = '''(?i)REPLACE-ME@example\.com'''
+
+[[rules]]
+id = "home-path"
+description = "Local home directory path"
+regex = '''/Users/REPLACE-ME\b'''
