@@ -184,8 +184,10 @@ on:
 
 # One live run per target: a new push to the same PR (or to main) supersedes
 # the in-flight run for the old commit instead of both running to completion.
+# The prefix matters: in a called workflow `github.workflow` is the CALLER's name,
+# so without it this group equals the caller's and GitHub cancels the run as a deadlock.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: reusable-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
