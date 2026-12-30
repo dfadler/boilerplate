@@ -12,6 +12,7 @@ jobs:
   run:
     name: Semgrep SAST scan
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read # only checks out code and runs a local scan; no SARIF upload
     container:

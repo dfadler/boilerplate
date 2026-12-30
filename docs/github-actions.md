@@ -96,8 +96,17 @@ and without it a failed dependency would skip the sentinel. It fails on `failure
   and GitHub cancels the run as a deadlock.
 - Opt out where cancelling midway is worse than finishing (`issue-bot.yml`).
 
-`pnpm lint:actions` checks this and the `persist-credentials` rule. CI runs the same
-checks plus `actionlint` through the `actionlint` job.
+`pnpm lint:actions` checks this, the `persist-credentials` rule and the timeout rule
+below. CI runs the pinned `check-workflow-hygiene` action plus `actionlint` through
+the `actionlint` job.
+
+## Timeouts
+
+- Every job sets `timeout-minutes`, or carries the comment
+  `# timeout: none — <reason>` inside the job.
+- A job that calls a reusable workflow with `uses:` can't set it
+  ([supported keywords](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#supported-keywords-for-jobs-that-call-a-reusable-workflow));
+  set it on the called workflow's jobs.
 
 ## Debugging a failing run
 
@@ -127,7 +136,7 @@ it locally with the same config; don't add output to the job.
 | `build` fails only for external consumers               | A reusable workflow used a `./` composite action (#20)                                                                                                                                                          | Reference it as `owner/repo/path@<sha>`                                                        |
 | A composite action or script fix has no effect in CI    | The `uses:` SHA still points at the old commit                                                                                                                                                                  | Bump the pin                                                                                   |
 | Secret scan fails on a missing `PII_BETTERLEAKS_CONFIG` | The caller did not set or pass the secret (Dependabot runs only warn)                                                                                                                                           | Pass `pii-betterleaks-config`                                                                  |
-| A hung step holds a runner for hours                    | Jobs default to `timeout-minutes: 360` ([syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes))                                                 | Set `timeout-minutes` on new jobs; most existing ones don't yet                                |
+| A hung step holds a runner for hours                    | Jobs default to `timeout-minutes: 360` ([syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes))                                                 | Set `timeout-minutes` (`pnpm lint:actions` checks it)                                          |
 | A required check stays "Pending"                        | The whole workflow was skipped by a path or branch filter ([syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore)) | Keep filters off workflows that provide required checks; skip at job level                     |
 
 Add a row only for a failure that happened or that GitHub documents.

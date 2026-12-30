@@ -60,6 +60,9 @@ for t in "${targets[@]}"; do
 done
 
 annotation_pattern='zizmor:[[:space:]]*ignore\[artipacked\]'
+# Keys (and the action name) may be quoted in YAML.
+uses_pattern="uses[\"']?:[[:space:]]*[\"']?actions/checkout@"
+pc_pattern="^[\"']?persist-credentials[\"']?:[[:space:]]*[\"']?(true|false)"
 
 problems=()
 
@@ -163,11 +166,11 @@ check_file() {
     fi
 
     if [ "$in_block" -eq 1 ] && [ "$is_comment" -eq 0 ]; then
-      if [[ "$stripped" =~ uses:[[:space:]]*actions/checkout@ ]]; then
+      if [[ "$stripped" =~ $uses_pattern ]]; then
         block_is_checkout=1
         checkout_line=$((i + 1))
       fi
-      if [[ "$stripped" =~ ^persist-credentials:[[:space:]]*[\"\']?(true|false) ]]; then
+      if [[ "$stripped" =~ $pc_pattern ]]; then
         found_pc=1
         pc_value="${BASH_REMATCH[1]}"
         pc_line=$((i + 1))
