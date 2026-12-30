@@ -21,6 +21,8 @@ GitHub requires to live in `.github/workflows/`).
     `shell-lint` jobs.
   - `actions/setup-pnpm-node` — pnpm + Node.js + frozen-lockfile install, used by
     `reusable-ci.yml`'s `build`, `deadcode`, `security-audit`, and `format` jobs.
+    `node-version` is optional: when empty, the version comes from the caller's
+    `.nvmrc` (or the runner's preinstalled Node.js if there is none).
   - `actions/check-markdown-links` — fails on broken relative links and `#heading`
     anchors in Markdown (offline, lychee). Used by `reusable-ci.yml`'s
     `markdown-links` job.
