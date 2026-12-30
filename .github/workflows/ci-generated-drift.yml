@@ -1,0 +1,48 @@
+name: generated-drift
+
+# concurrency: none — workflow_call only, never triggered directly; the
+# calling workflow's own concurrency group covers cancellation for this run.
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: "Node.js version to use"
+        type: string
+        default: "22"
+      command:
+        description: "Command that regenerates the committed files"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          # This job runs PR-controlled code and never needs authenticated
+          # git after checkout — don't leave the GITHUB_TOKEN in reach.
+          persist-credentials: false
+
+      - uses: dfadler/boilerplate/github/actions/setup-pnpm-node@23b8697a19fcdfe61808e2c3e32a85e0092970fe # dfadler/boilerplate#20
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      # Passed through env so the input is never spliced into the script.
+      - name: Regenerate
+        env:
+          COMMAND: ${{ inputs.command }}
+        run: bash -euo pipefail -c "$COMMAND"
+
+      # --intent-to-add makes new (non-ignored) files show up in the diff;
+      # diffing against HEAD also catches changes the command staged itself.
+      - name: Fail on drift
+        run: |
+          git add --intent-to-add --all
+          git diff --exit-code HEAD

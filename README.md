@@ -119,6 +119,26 @@ jobs:
       security-audit: true
 ```
 
+Three further opt-in checks need no script in the consuming repo:
+
+| Input                 | Type    | Default | What it does                                                                                                           |
+| --------------------- | ------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `markdown-links`      | boolean | `false` | Fails on broken relative links and `#heading` anchors in Markdown (offline).                                           |
+| `markdown-links-args` | string  | `""`    | Extra [lychee](https://github.com/lycheeverse/lychee) arguments for `markdown-links`.                                  |
+| `shell-lint`          | boolean | `false` | Runs `shellcheck` and `shfmt -i 2 -ci -d` on tracked `*.sh` files.                                                     |
+| `drift-command`       | string  | `""`    | Runs the command after `pnpm install`; fails if it changes or adds files (ignored files excluded). Empty turns it off. |
+
+```yaml
+# .github/workflows/ci.yml
+jobs:
+  ci:
+    uses: dfadler/boilerplate/.github/workflows/reusable-ci.yml@main
+    with:
+      markdown-links: true
+      shell-lint: true
+      drift-command: pnpm generate
+```
+
 ## Keeping secrets and personal information out
 
 The opt-in `secret-scan` job and the `.githooks/pre-commit` hook both run

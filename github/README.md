@@ -17,11 +17,13 @@ GitHub requires to live in `.github/workflows/`).
   picking up action changes until the pin is bumped.
 
   Currently ships:
-  - `actions/install-shellcheck` — used by `reusable-ci.yml`'s `actionlint` job.
+  - `actions/install-shellcheck` — used by `reusable-ci.yml`'s `actionlint` and
+    `shell-lint` jobs.
   - `actions/setup-pnpm-node` — pnpm + Node.js + frozen-lockfile install, used by
     `reusable-ci.yml`'s `build`, `deadcode`, `security-audit`, and `format` jobs.
   - `actions/check-markdown-links` — fails on broken relative links and `#heading`
-    anchors in Markdown (offline, lychee). Used by this repo's `ci.yml`.
+    anchors in Markdown (offline, lychee). Used by `reusable-ci.yml`'s
+    `markdown-links` job.
 
 - **`templates/`** — files a new repo copies in rather than references live (a starting
   PR template, `dependabot.yml`, etc.). Copy, don't symlink or submodule — a template is

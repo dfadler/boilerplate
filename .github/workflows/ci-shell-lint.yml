@@ -1,0 +1,43 @@
+name: shell-lint
+
+# concurrency: none — workflow_call only, never triggered directly; the
+# calling workflow's own concurrency group covers cancellation for this run.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SHFMT_VERSION: v3.13.1
+      # mvdan/sh publishes no checksums file; recorded from the release asset
+      # (same pin as dfadler/agent-config's sh-shfmt.yml).
+      SHFMT_SHA256: fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install shellcheck
+        uses: dfadler/boilerplate/github/actions/install-shellcheck@23b8697a19fcdfe61808e2c3e32a85e0092970fe # dfadler/boilerplate#20
+
+      - name: Install shfmt ${{ env.SHFMT_VERSION }}
+        run: |
+          curl -fsSL -o /tmp/shfmt \
+            "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/shfmt_${SHFMT_VERSION}_linux_amd64"
+          echo "${SHFMT_SHA256}  /tmp/shfmt" | sha256sum -c -
+          sudo install -m 0755 /tmp/shfmt /usr/local/bin/shfmt
+          rm -f /tmp/shfmt
+          shfmt --version
+
+      # Tracked *.sh files only: extensionless scripts are not found.
+      - name: Lint (shellcheck)
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck
+
+      - name: Check formatting (shfmt)
+        run: git ls-files -z '*.sh' | xargs -0 -r shfmt -i 2 -ci -d
