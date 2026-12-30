@@ -58,7 +58,7 @@ function flush() {
   if (job != "" && !ok) print FILENAME ":" line ": job \047" job "\047"
   job = ""
 }
-/^jobs:[[:space:]]*(#.*)?$/ { in_jobs = 1; job_indent = 0; next }
+/^["\047]?jobs["\047]?:[[:space:]]*(#.*)?$/ { in_jobs = 1; job_indent = 0; next }
 in_jobs && /^[^[:space:]#]/ { flush(); in_jobs = 0 }
 !in_jobs || /^[[:space:]]*$/ { next }
 { match($0, /^ */); indent = RLENGTH }
@@ -77,7 +77,7 @@ indent == job_indent {
   next
 }
 !key_indent { key_indent = indent }
-indent == key_indent && /^ *(timeout-minutes|uses):/ { ok = 1 }
+indent == key_indent && /^ *["\047]?(timeout-minutes|uses)["\047]?:/ { ok = 1 }
 END { flush() }
 '
 
