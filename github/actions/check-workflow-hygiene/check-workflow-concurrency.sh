@@ -58,7 +58,7 @@ opt_out_pattern='^[[:space:]]*#[[:space:]]*concurrency:[[:space:]]*none[[:space:
 missing=()
 
 while IFS= read -r -d '' file; do
-  if grep -qE '^concurrency:' "$file"; then
+  if grep -qE "^[\"']?concurrency[\"']?:" "$file"; then
     continue
   fi
   if grep -qE "$opt_out_pattern" "$file"; then
