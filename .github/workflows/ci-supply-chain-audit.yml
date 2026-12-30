@@ -21,6 +21,7 @@ jobs:
   run:
     name: Safe Chain (pnpm install)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       # Pinned to an exact release + checksum — GitHub release assets are
       # immutable, so this URL+hash pair can't change under us; bump both

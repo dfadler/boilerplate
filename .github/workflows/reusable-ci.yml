@@ -31,12 +31,13 @@ name: Reusable CI
 #
 # The `actionlint` job is opt-in (default off) — lints the consuming repo's
 # own .github/workflows/** for syntax/expression errors, via shellcheck bugs
-# in embedded `run:` scripts, and two extra hygiene checks actionlint itself
+# in embedded `run:` scripts, and three extra hygiene checks actionlint itself
 # doesn't cover: every workflow declares a deliberate `concurrency:` policy
-# (or an explicit opt-out comment), and every `actions/checkout` step
-# explicitly sets `persist-credentials` (ported from dfadler/agent-config's
+# (or an explicit opt-out comment), every `actions/checkout` step explicitly
+# sets `persist-credentials` (both ported from dfadler/agent-config's
 # actionlint.yml and dfadler/dfadler.com's check-workflow-concurrency.sh /
-# check-persist-credentials.sh). Needs nothing beyond workflow files to lint:
+# check-persist-credentials.sh), and every job sets `timeout-minutes` (or an
+# explicit opt-out comment). Needs nothing beyond workflow files to lint:
 #   jobs:
 #     ci:
 #       uses: dfadler/boilerplate/.github/workflows/reusable-ci.yml@main
@@ -346,6 +347,7 @@ jobs:
   all-checks:
     name: all-checks
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: always()
     needs:
       [

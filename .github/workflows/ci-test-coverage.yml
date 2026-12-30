@@ -21,6 +21,7 @@ jobs:
   run:
     name: Patch coverage (diff-cover)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       # Pinned to an exact release; bump deliberately (doubles as the pip
       # cache key below).
