@@ -14,6 +14,7 @@ pnpm + Turborepo monorepo template and shared CI. See [`README.md`](README.md) a
 ## Rules
 
 - Work in a git worktree for anything beyond a one-line edit; never commit to `main`.
+- Workflow and composite-action rules: [`docs/github-actions.md`](docs/github-actions.md).
 - Before touching `.github/workflows/`, read the pinned-SHA and permissions comments
   in `reusable-ci.yml`. Pin every action by full commit SHA with a version comment;
   keep `permissions:` least-privilege and give every workflow a `concurrency:` key
