@@ -29,8 +29,8 @@ description: >
 
 inputs:
   node-version:
-    description: "Node.js version to use"
-    required: true
+    description: "Node.js version to use; when empty, read from the caller's .nvmrc"
+    required: false
 
 runs:
   using: composite
@@ -40,6 +40,9 @@ runs:
     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       with:
         node-version: ${{ inputs.node-version }}
+        # setup-node fails on a missing version file, so only name .nvmrc when
+        # it exists; without one, the runner's preinstalled Node.js is used.
+        node-version-file: ${{ inputs.node-version == '' && hashFiles('.nvmrc') != '' && '.nvmrc' || '' }}
         cache: pnpm
 
     - run: pnpm install --frozen-lockfile
