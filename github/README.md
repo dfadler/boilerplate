@@ -31,6 +31,8 @@ GitHub requires to live in `.github/workflows/`).
   - `templates/personal.betterleaks.toml` — starting point for the private
     personal-information rules used by `secret-scan`. Fill in your copy outside
     the repo.
+  - `templates/vitest.config.ts` — Vitest with v8 coverage, wired for the reusable
+    CI's patch coverage gate.
 
 Reusable **workflows** (`reusable-ci.yml` and any future ones) are the one exception:
 GitHub requires them to live directly in `.github/workflows/`, with no subdirectories
