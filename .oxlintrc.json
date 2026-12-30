@@ -1,8 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
+  "jsPlugins": ["./oxlint-plugins/no-coverage-ignore.mjs"],
   "ignorePatterns": ["dist", "coverage", "node_modules"],
   "rules": {
+    "boilerplate/no-coverage-ignore": "error",
     "no-unused-vars": [
       "error",
       {

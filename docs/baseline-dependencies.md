@@ -22,6 +22,10 @@ Already what this repo provides or assumes — see
 - **Language:** TypeScript in strict mode (`tsconfig.base.json`).
 - **Lint:** oxlint (root `.oxlintrc.json`) over ESLint — faster, single binary, no
   plugin sprawl to maintain.
+- **Test:** Vitest (`vitest`), with `@vitest/coverage-v8` for coverage. Start from
+  [`vitest.config.ts`](../github/templates/vitest.config.ts); its lcov output feeds
+  the reusable workflow's patch coverage gate. Coverage-ignore comments are banned
+  by `boilerplate/no-coverage-ignore` in the root `.oxlintrc.json`.
 - **Format:** Prettier (root `.prettierrc.json`), with `prettier-plugin-jsdoc` to
   auto-format JSDoc comment blocks (aligning `@param`/`@returns`, capitalizing and
   wrapping description text) — kept separate from oxlint, which only lints and

@@ -4,6 +4,8 @@
   // no need to repeat that here. Once a real package exists under
   // packages/*, give it its own knip config block if its entry points
   // don't match knip's defaults.
+  // Copy-in files for other repos: nothing here imports them.
+  "ignore": ["github/templates/**"],
   "ignoreDependencies": [
     // oxlint is invoked from each package's own "lint" script once a
     // package exists (see docs/monorepo.md), not imported or called from
