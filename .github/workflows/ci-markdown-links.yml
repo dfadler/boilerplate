@@ -1,0 +1,28 @@
+name: markdown-links
+
+# concurrency: none — workflow_call only, never triggered directly; the
+# calling workflow's own concurrency group covers cancellation for this run.
+on:
+  workflow_call:
+    inputs:
+      args:
+        description: "Extra lychee arguments"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dfadler/boilerplate/github/actions/check-markdown-links@752c37db3a53c4ea42509acf85c0c5bae1acd3b9 # dfadler/boilerplate#47
+        with:
+          args: ${{ inputs.args }}

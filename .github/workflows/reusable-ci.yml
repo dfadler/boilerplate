@@ -130,6 +130,19 @@ name: Reusable CI
 #         secret-scan: true
 #       secrets:
 #         pii-betterleaks-config: ${{ secrets.PII_BETTERLEAKS_CONFIG }}
+#
+# Three more opt-in jobs need no script in the consuming repo: `markdown-links`
+# (broken relative links and anchors), `shell-lint` (shellcheck + shfmt on
+# tracked *.sh files) and `drift-command` (run a generator, fail if it changes
+# or adds files):
+#   jobs:
+#     ci:
+#       uses: dfadler/boilerplate/.github/workflows/reusable-ci.yml@main
+#       with:
+#         markdown-links: true
+#         markdown-links-args: "--exclude-path CHANGELOG.md" # optional
+#         shell-lint: true
+#         drift-command: "pnpm generate"
 on:
   workflow_call:
     secrets:
@@ -179,6 +192,22 @@ on:
         default: false
       safe-chain-age-exclusions:
         description: "Comma-separated package names exempt from Safe Chain's minimum-package-age check (supply-chain-audit only)"
+        type: string
+        default: ""
+      markdown-links:
+        description: "Check relative links and #heading anchors in Markdown (offline)"
+        type: boolean
+        default: false
+      markdown-links-args:
+        description: "Extra lychee arguments (markdown-links only)"
+        type: string
+        default: ""
+      shell-lint:
+        description: "Run shellcheck and `shfmt -i 2 -ci -d` on tracked *.sh files"
+        type: boolean
+        default: false
+      drift-command:
+        description: "Command that regenerates committed files; fails if it leaves a diff or new files (empty = off)"
         type: string
         default: ""
 
@@ -284,6 +313,29 @@ jobs:
     secrets:
       pii-betterleaks-config: ${{ secrets.pii-betterleaks-config }}
 
+  markdown-links:
+    if: ${{ inputs.markdown-links }}
+    uses: ./.github/workflows/ci-markdown-links.yml
+    permissions:
+      contents: read
+    with:
+      args: ${{ inputs.markdown-links-args }}
+
+  shell-lint:
+    if: ${{ inputs.shell-lint }}
+    uses: ./.github/workflows/ci-shell-lint.yml
+    permissions:
+      contents: read
+
+  generated-drift:
+    if: ${{ inputs.drift-command != '' }}
+    uses: ./.github/workflows/ci-generated-drift.yml
+    permissions:
+      contents: read
+    with:
+      node-version: ${{ inputs.node-version }}
+      command: ${{ inputs.drift-command }}
+
   # Sentinel for a consuming repo's branch protection: require only
   # "ci / all-checks" instead of every individual job name. Without this,
   # enabling an opt-in job (or adding a new ci-*.yml check) would require a
@@ -309,6 +361,9 @@ jobs:
         semgrep,
         supply-chain-audit,
         secret-scan,
+        markdown-links,
+        shell-lint,
+        generated-drift,
       ]
     steps:
       - name: All checks passed
