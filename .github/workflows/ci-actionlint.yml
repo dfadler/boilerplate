@@ -41,5 +41,5 @@ jobs:
       - name: Lint workflows (actionlint)
         run: actionlint
 
-      - name: Check workflow hygiene (concurrency, persist-credentials)
-        uses: dfadler/boilerplate/github/actions/check-workflow-hygiene@9bf8a4ad545d8f8863360445d88b4f75524761e9 # this PR
+      - name: Check workflow hygiene (concurrency, persist-credentials, timeouts)
+        uses: dfadler/boilerplate/github/actions/check-workflow-hygiene@9bb40237c881e84c0c3896b03922185b1fcd4fc2 # dfadler/boilerplate#53
