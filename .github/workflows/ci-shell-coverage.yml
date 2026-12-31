@@ -101,11 +101,14 @@ jobs:
       #   --include-path / --include-pattern: measure this repo's *.sh files
       #     only, not bats itself or the test files.
       #
+      # Each path is prefixed with ./ so a file named like `-x.bats` is not read
+      # by bats as an option.
+      #
       # The report goes under RUNNER_TEMP, outside the workspace, so kcov's own
       # helper scripts in its output directory are not measured as repo files.
       - name: Run bats under kcov
         run: |
-          git ls-files -z '*.bats' | xargs -0 -r kcov \
+          git ls-files -z --format='./%(path)' '*.bats' | xargs -0 -r kcov \
             --bash-dont-parse-binary-dir \
             --bash-parse-files-in-dir="$GITHUB_WORKSPACE" \
             --include-path="$GITHUB_WORKSPACE" --include-pattern=.sh \
