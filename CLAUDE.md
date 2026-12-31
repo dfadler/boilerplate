@@ -10,6 +10,8 @@ pnpm + Turborepo monorepo template and shared CI. See [`README.md`](README.md) a
 - `pnpm format:check` (Prettier) and `pnpm deadcode` (knip)
 - `pnpm lint:actions` — workflow concurrency / persist-credentials / job timeout checks
 - `pnpm lint:sh` — shellcheck + shfmt on `github/**/*.sh` (needs both installed)
+- `pnpm test:sh` — bats tests for the shell scripts (needs bats; CI also measures
+  their coverage with kcov, Linux only)
 
 ## Rules
 

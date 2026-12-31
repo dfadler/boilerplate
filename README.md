@@ -119,14 +119,15 @@ jobs:
       security-audit: true
 ```
 
-Three further opt-in checks need no script in the consuming repo:
+Four further opt-in checks need no script in the consuming repo:
 
-| Input                 | Type    | Default | What it does                                                                                                           |
-| --------------------- | ------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `markdown-links`      | boolean | `false` | Fails on broken relative links and `#heading` anchors in Markdown (offline).                                           |
-| `markdown-links-args` | string  | `""`    | Extra [lychee](https://github.com/lycheeverse/lychee) arguments for `markdown-links`.                                  |
-| `shell-lint`          | boolean | `false` | Runs `shellcheck` and `shfmt -i 2 -ci -d` on tracked `*.sh` files.                                                     |
-| `drift-command`       | string  | `""`    | Runs the command after `pnpm install`; fails if it changes or adds files (ignored files excluded). Empty turns it off. |
+| Input                 | Type    | Default | What it does                                                                                                                                                                                                |
+| --------------------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `markdown-links`      | boolean | `false` | Fails on broken relative links and `#heading` anchors in Markdown (offline).                                                                                                                                |
+| `markdown-links-args` | string  | `""`    | Extra [lychee](https://github.com/lycheeverse/lychee) arguments for `markdown-links`.                                                                                                                       |
+| `shell-lint`          | boolean | `false` | Runs `shellcheck` and `shfmt -i 2 -ci -d` on tracked `*.sh` files.                                                                                                                                          |
+| `shell-coverage`      | boolean | `false` | Runs tracked `*.bats` files under [kcov](https://github.com/SimonKagstrom/kcov); on a PR, fails if changed lines of `*.sh` files fall under `patch-coverage-threshold`. A script no test runs counts as 0%. |
+| `drift-command`       | string  | `""`    | Runs the command after `pnpm install`; fails if it changes or adds files (ignored files excluded). Empty turns it off.                                                                                      |
 
 ```yaml
 # .github/workflows/ci.yml
@@ -136,6 +137,7 @@ jobs:
     with:
       markdown-links: true
       shell-lint: true
+      shell-coverage: true
       drift-command: pnpm generate
 ```
 
