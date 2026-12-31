@@ -25,7 +25,7 @@ jobs:
           # git after checkout — don't leave the GITHUB_TOKEN in reach.
           persist-credentials: false
 
-      - uses: dfadler/boilerplate/github/actions/setup-pnpm-node@23b8697a19fcdfe61808e2c3e32a85e0092970fe # dfadler/boilerplate#20
+      - uses: dfadler/boilerplate/github/actions/setup-pnpm-node@beea9e96765e438c38c55ba9770d7637a8db2766 # dfadler/boilerplate#51
         with:
           node-version: ${{ inputs.node-version }}
 
