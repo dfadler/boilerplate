@@ -132,6 +132,17 @@ name: Reusable CI
 #       secrets:
 #         pii-betterleaks-config: ${{ secrets.PII_BETTERLEAKS_CONFIG }}
 #
+# The `shell-coverage` job is opt-in (default off) — runs the consuming repo's
+# tracked *.bats files under kcov and, on a pull request, fails if the
+# *changed* lines of its *.sh files fall under `patch-coverage-threshold`
+# (the same gate `test-coverage` applies to `pnpm test:coverage`). A script no
+# test runs counts as 0% covered. Needs at least one tracked *.bats file:
+#   jobs:
+#     ci:
+#       uses: dfadler/boilerplate/.github/workflows/reusable-ci.yml@main
+#       with:
+#         shell-coverage: true
+#
 # Three more opt-in jobs need no script in the consuming repo: `markdown-links`
 # (broken relative links and anchors), `shell-lint` (shellcheck + shfmt on
 # tracked *.sh files) and `drift-command` (run a generator, fail if it changes
@@ -176,7 +187,7 @@ on:
         type: boolean
         default: false
       patch-coverage-threshold:
-        description: "Minimum % coverage required on changed lines (test-coverage only)"
+        description: "Minimum % coverage required on changed lines (test-coverage and shell-coverage)"
         type: number
         default: 90
       semgrep:
@@ -205,6 +216,10 @@ on:
         default: ""
       shell-lint:
         description: "Run shellcheck and `shfmt -i 2 -ci -d` on tracked *.sh files"
+        type: boolean
+        default: false
+      shell-coverage:
+        description: "Run tracked *.bats files under kcov and gate PRs on patch coverage of *.sh files"
         type: boolean
         default: false
       drift-command:
@@ -328,6 +343,14 @@ jobs:
     permissions:
       contents: read
 
+  shell-coverage:
+    if: ${{ inputs.shell-coverage }}
+    uses: ./.github/workflows/ci-shell-coverage.yml
+    permissions:
+      contents: read
+    with:
+      patch-coverage-threshold: ${{ inputs.patch-coverage-threshold }}
+
   generated-drift:
     if: ${{ inputs.drift-command != '' }}
     uses: ./.github/workflows/ci-generated-drift.yml
@@ -365,6 +388,7 @@ jobs:
         secret-scan,
         markdown-links,
         shell-lint,
+        shell-coverage,
         generated-drift,
       ]
     steps:

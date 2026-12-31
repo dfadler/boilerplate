@@ -15,6 +15,7 @@
     "lint:actions": "bash github/actions/check-workflow-hygiene/check-workflow-concurrency.sh && bash github/actions/check-workflow-hygiene/check-persist-credentials.sh && bash github/actions/check-workflow-hygiene/check-job-timeouts.sh",
     "lint:sh": "find github -name '*.sh' -exec shellcheck {} + && find github -name '*.sh' -exec shfmt -i 2 -ci -d {} +",
     "test": "turbo run test",
+    "test:sh": "git ls-files -z '*.bats' | xargs -0 bats",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
