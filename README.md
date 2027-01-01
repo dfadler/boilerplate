@@ -22,6 +22,15 @@ fresh, disconnected copy to start a new project from (the pnpm/Turborepo scaffol
 `tsconfig.base.json`, `.oxlintrc.json`, and the CI workflow — no ongoing link back
 to this repo).
 
+After creating the repository, turn on automatic deletion of merged branches:
+
+```bash
+gh repo edit OWNER/REPO --delete-branch-on-merge
+```
+
+Or in the web UI: **Settings → General → Pull Requests → Automatically delete head
+branches**.
+
 ## Repo layout: `.github/` vs `github/`
 
 - **`.github/`** — what this repo needs to run itself: its own CI (`ci.yml`,
